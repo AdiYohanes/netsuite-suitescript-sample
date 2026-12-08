@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuiteScript 1.0 to 2.1 Audit — fixed price, no production access</title>
+<meta name="description" content="Fixed-scope audit and migration of SuiteScript 1.0 to 2.1. Risk report in 3 business days. No production access needed.">
+<style>
+  :root{
+    --ink:#12161c; --muted:#5c6672; --line:#e3e7ec; --bg:#ffffff;
+    --soft:#f6f8fa; --accent:#0f5c4a; --accent-2:#e7f2ee;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:0 24px}
+  header{border-bottom:1px solid var(--line); padding:56px 0 44px}
+  .eyebrow{
+    display:inline-block; font-size:12px; letter-spacing:.09em; text-transform:uppercase;
+    font-weight:700; color:var(--accent); background:var(--accent-2);
+    padding:6px 10px; border-radius:4px; margin-bottom:20px;
+  }
+  h1{font-size:40px; line-height:1.15; letter-spacing:-.02em; margin:0 0 18px; font-weight:750}
+  .lede{font-size:19px; color:var(--muted); margin:0; max-width:62ch}
+  section{padding:44px 0; border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:0}
+  h2{font-size:13px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); margin:0 0 22px; font-weight:700}
+  p{margin:0 0 16px; max-width:68ch}
+  strong{font-weight:650}
+  ol.steps{list-style:none; counter-reset:s; padding:0; margin:0}
+  ol.steps li{counter-increment:s; position:relative; padding-left:44px; margin-bottom:20px}
+  ol.steps li::before{
+    content:counter(s); position:absolute; left:0; top:1px;
+    width:28px; height:28px; border-radius:50%; background:var(--accent-2); color:var(--accent);
+    font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center;
+  }
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  .card{border:1px solid var(--line); border-radius:10px; padding:20px; background:var(--bg)}
+  .card.hl{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-2)}
+  .card h3{margin:0 0 4px; font-size:15px}
+  .price{font-size:26px; font-weight:750; letter-spacing:-.02em; margin:10px 0 2px}
+  .price span{font-size:13px; font-weight:500; color:var(--muted)}
+  .card ul{margin:12px 0 0; padding-left:18px; color:var(--muted); font-size:14px}
+  .card ul li{margin-bottom:5px}
+  .tag{display:inline-block; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent)}
+  table{width:100%; border-collapse:collapse; font-size:15px}
+  th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:700}
+  .limits{background:var(--soft); border-radius:10px; padding:4px 22px}
+  .limits ul{margin:16px 0; padding-left:20px}
+  .limits li{margin-bottom:10px; color:var(--muted)}
+  .limits li strong{color:var(--ink)}
+  a{color:var(--accent); text-decoration:none; border-bottom:1px solid rgba(15,92,74,.28)}
+  a:hover{border-bottom-color:var(--accent)}
+  footer{padding:36px 0 64px}
+  .cta{
+    display:inline-block; background:var(--accent); color:#fff; border:0;
+    padding:13px 22px; border-radius:7px; font-weight:650; font-size:15px; margin:6px 0 18px;
+  }
+  .cta:hover{background:#0b4a3c}
+  .small{font-size:13px; color:var(--muted)}
+  @media (max-width:700px){
+    h1{font-size:30px}
+    .grid{grid-template-columns:1fr}
+    header{padding:40px 0 32px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow">SuiteScript 1.0 → 2.1</span>
+    <h1>Your legacy scripts have a deadline. I find what the free converter misses.</h1>
+    <p class="lede">SuiteScript 1.0 ends in 2027.1 and 2.1 is mandatory by 2028.2. Fixed-scope audit, 3 business days, no production access required.</p>
+  </header>
+
+  <section>
+    <h2>The real problem</h2>
+    <p>Oracle gives you a free API mapping table, so renaming <code>nlapiLoadRecord</code> to <code>record.load</code> is not the work. The work is the part the table cannot see:</p>
+    <table>
+      <tr><th>What breaks silently</th><th>Why a converter misses it</th></tr>
+      <tr><td>Sublist index shifts from 1-based to 0-based</td><td>No error, just wrong numbers in the output</td></tr>
+      <tr><td>Empty search result stops calling the callback</td><td>The "nothing to do" branch silently disappears</td></tr>
+      <tr><td><code>submitFields</code> skips user events and workflows</td><td>That is a business decision, not a translation</td></tr>
+      <tr><td><code>nlapiYieldScript</code> has no 2.1 equivalent</td><td>Needs a Map/Reduce redesign, not a rename</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>You export.</strong> Script list from <code>Customization &gt; Scripting &gt; Scripts</code>, filtered to non-2.1 versions, plus the script files and a short list of workflows that touch them.</li>
+      <li><strong>I analyze offline.</strong> Every script gets a verdict: safe to convert, convert with rewrite, or redesign as Map/Reduce. Plus risk notes and an hour estimate.</li>
+      <li><strong>You get a report.</strong> Three business days. It stands alone as a migration plan you can hand to any developer.</li>
+      <li><strong>You decide.</strong> Take the fixed-price fix pack or stop. No obligation, no retainer, no lock-in.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Pricing</h2>
+    <div class="grid">
+      <div class="card hl">
+        <span class="tag">Start here</span>
+        <h3>Audit</h3>
+        <div class="price">$450</div>
+        <div class="small">3 business days</div>
+        <ul>
+          <li>Whole script inventory</li>
+          <li>Per-script risk verdict</li>
+          <li>Hour estimate</li>
+          <li>Fixed-price quote for fixes</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag">Most common</span>
+        <h3>Fix Pack</h3>
+        <div class="price">$1,800</div>
+        <div class="small">10 business days · up to 5 scripts</div>
+        <ul>
+          <li>2.1 code, reviewed</li>
+          <li>Unit tests per script</li>
+          <li>Sandbox verification checklist</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="tag">Full batch</span>
+        <h3>Migration Batch</h3>
+        <div class="price">$4,500</div>
+        <div class="small">4 weeks · up to 15 scripts</div>
+        <ul>
+          <li>Everything in Fix Pack</li>
+          <li>Map/Reduce redesign where needed</li>
+          <li>Deploy runbook + handover call</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small" style="margin-top:16px">Payment: audit invoiced on delivery. Fix Pack and Batch: 40% to start, 60% on sandbox sign-off. Larger accounts priced per batch after the audit.</p>
+  </section>
+
+  <section>
+    <h2>Honest limits</h2>
+    <div class="limits">
+      <ul>
+        <li><strong>No production access.</strong> Not for audit, not for fixes. Ever.</li>
+        <li><strong>Unit tests prove logic, not NetSuite behaviour.</strong> Governance, custom statuses and workflow side effects are only proven in your sandbox, and the report says which ones remain unproven.</li>
+        <li><strong>Conversion is not the product.</strong> Oracle's mapping does the mechanical part for free. You pay for the review and the tests.</li>
+        <li><strong>Nothing is called "migrated" until it runs in a sandbox.</strong> That distinction is in the document, not in a footnote.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Work sample</h2>
+    <p>Public and runnable without a NetSuite account:</p>
+    <p><a href="https://github.com/AdiYohanes/netsuite-suitescript-sample">Code and 11 passing tests on Oracle's official stubs</a><br>
+    <a href="https://github.com/AdiYohanes/netsuite-suitescript-sample/blob/main/docs/case-study-ss1-to-2.1.md">Case study: 7 findings automated mapping misses</a></p>
+    <p class="small">Sample code is written for demonstration, not taken from any client account.</p>
+  </section>
+
+  <footer>
+    <h2>Next step</h2>
+    <p>Send the script CSV. You get scope confirmation within one business day.</p>
+    <a class="cta" href="https://github.com/AdiYohanes">Request the audit</a>
+    <p class="small">Adi Yohanes · NetSuite / SuiteScript · Indonesia (UTC+7), working with partners in AU, US and EU time zones.</p>
+  </footer>
+
+</div>
+</body>
+</html>

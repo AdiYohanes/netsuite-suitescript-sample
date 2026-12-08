@@ -8,6 +8,8 @@ sandbox, or credentials required.
 
 This is a sample, not client work and not a production deployment.
 
+> **Looking for the service this repo supports?** See [the fixed-scope audit offer](docs/audit-offer.md) — risk report in 3 business days, no production access needed.
+
 ## Why this exists
 
 Oracle is retiring legacy SuiteScript: 1.0 enters end-of-life support in 2027.1, and by 2028.2
@@ -24,6 +26,7 @@ rules, and CI that fails when a rule breaks.
 | 1 | `ue_customerCreditGuard.js` | A 2.1 User Event written from scratch, with tests |
 | 2 | `samples/ss1.0/` → `sc_ar_aging_digest.js` | A 1.0 scheduled script converted to 2.1, with tests and a written review |
 | 3 | [`docs/case-study-ss1-to-2.1.md`](docs/case-study-ss1-to-2.1.md) | The conversion method: what the automated mapping does, and the seven things it leaves to a human |
+| 4 | [`docs/audit-offer.md`](docs/audit-offer.md) | The fixed-scope audit and migration offer built on this work ([HTML version](docs/audit-offer.html)) |
 
 ## What it demonstrates
 
@@ -74,6 +77,8 @@ __tests__/
   sc_ar_aging_digest.test.js                    Jest tests for the converted scheduled script
 docs/
   case-study-ss1-to-2.1.md                      Conversion review: what maps, what does not
+  audit-offer.md                                Fixed-scope audit offer: scope, prices, limits
+  audit-offer.html                              One-page web version, preview locally
 jest.config.js                                  Oracle Jest config plus the Jest 30 path fix
 .github/workflows/ci.yml                        npm ci and npm test on push and pull request
 ```
