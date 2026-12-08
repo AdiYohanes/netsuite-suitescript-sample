@@ -1,0 +1,14 @@
+{
+  "name": "netsuite-migration-proof",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runnable SuiteScript 2.1 proof: one User Event script with local Jest unit tests. No NetSuite account required.",
+  "scripts": {
+    "test": "jest",
+    "test:coverage": "jest --coverage"
+  },
+  "devDependencies": {
+    "@oracle/suitecloud-unit-testing": "^1.9.1",
+    "jest": "^30.0.0"
+  }
+}
