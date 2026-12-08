@@ -70,6 +70,7 @@ Everything below is public and runnable without a NetSuite account:
 
 - **Repo:** [github.com/AdiYohanes/netsuite-suitescript-sample](https://github.com/AdiYohanes/netsuite-suitescript-sample) — SuiteScript 2.1 code with 11 passing unit tests on Oracle's official stubs, CI green.
 - **Case study:** [7 findings automated mapping misses](https://github.com/AdiYohanes/netsuite-suitescript-sample/blob/main/docs/case-study-ss1-to-2.1.md) — a real 1.0 scheduled script, its 2.1 conversion, and the decisions taken in between.
+- **Independent audits:** [three public 1.0 scripts](https://github.com/AdiYohanes/netsuite-suitescript-sample/blob/main/docs/audits/README.md), reviewed the way a migration ticket arrives: what breaks, what needs a decision, what needs a sandbox.
 
 The sample code is written for demonstration, not taken from any client account, and it is labelled that way in the repo.
 
