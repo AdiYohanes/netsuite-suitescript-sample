@@ -1,8 +1,8 @@
 {
-  "name": "netsuite-migration-proof",
+  "name": "netsuite-suitescript-sample",
   "version": "1.0.0",
   "private": true,
-  "description": "Runnable SuiteScript 2.1 proof: one User Event script with local Jest unit tests. No NetSuite account required.",
+  "description": "SuiteScript 2.1 User Event sample with local Jest unit tests and CI. No NetSuite account required.",
   "scripts": {
     "test": "jest",
     "test:coverage": "jest --coverage"

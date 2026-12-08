@@ -1,27 +1,37 @@
-# NetSuite SuiteScript 2.1 proof
+# NetSuite SuiteScript 2.1 sample
 
-A small, runnable example of how I migrate and test SuiteScript: one SuiteScript 2.1 User Event
-script, five Jest unit tests against Oracle's own stubs, and CI that runs on every push.
+[![ci](https://github.com/AdiYohanes/netsuite-suitescript-sample/actions/workflows/ci.yml/badge.svg)](https://github.com/AdiYohanes/netsuite-suitescript-sample/actions/workflows/ci.yml)
 
-No NetSuite account, sandbox, or credentials are required to run it.
+A small, runnable reference for one thing: how I write and test a SuiteScript 2.1 User Event
+script. One script, five unit tests, CI on every push. No NetSuite account, sandbox, or
+credentials required.
 
-## What this proves
+This is a sample, not client work and not a production deployment.
 
-- I write SuiteScript 2.1 (`@NApiVersion 2.1`, AMD modules, JSDoc types), not 1.0.
-- Business rules live in small pure functions that can be tested without an account.
-- I test behaviour, not just syntax: credit hold, credit limit, allowed order, skipped event,
-  missing total.
-- I use Oracle's official tooling (`@oracle/suitecloud-unit-testing`) rather than ad-hoc mocks.
+## Why this exists
 
-## What this does not prove
+Oracle is retiring legacy SuiteScript: 1.0 enters end-of-life support in 2027.1, and by 2028.2
+every new and existing script must run SuiteScript 2.1. Converting a script is only half the job.
+The other half is proving the behaviour did not change.
 
-Unit tests run against stubs. They do not prove end-to-end behaviour in a real account:
-governance limits, real record triggers, workflows, roles, and NetSuite Next UI behaviour still
-need a sandbox. For a client engagement I test in the client's sandbox and record the evidence.
+This repo shows the pattern I use when doing that work: small functions, tests around the business
+rules, and CI that fails when a rule breaks.
 
-This is a sample. It is not client work and it is not a production deployment.
+## What it demonstrates
 
-## Run it
+- SuiteScript 2.1 syntax: `@NApiVersion 2.1`, AMD modules, JSDoc types.
+- Business rules kept in small, testable functions instead of buried in entry points.
+- Behaviour tests for credit hold, credit limit, allowed order, skipped event, and missing total.
+- Oracle's official unit-testing package (`@oracle/suitecloud-unit-testing`) instead of ad-hoc mocks.
+- A real tooling fix for Jest 30 in `jest.config.js`, explained below.
+
+## What it does not demonstrate
+
+Unit tests run against stubs. They do not prove end-to-end behaviour in a real account. Governance
+limits, real record triggers, workflows, roles, SuiteFlow, and NetSuite Next UI behaviour still
+need a sandbox. In a client engagement, that sandbox testing is a separate, documented step.
+
+## Quick start
 
 ```bash
 npm install
@@ -34,7 +44,7 @@ Expected: 5 passing tests.
 npm run test:coverage
 ```
 
-## Layout
+## Project layout
 
 ```
 src/
@@ -43,21 +53,22 @@ src/
   FileCabinet/SuiteScripts/
     ue_customerCreditGuard.js                   User Event, beforeSubmit, SuiteScript 2.1
 __tests__/
-  ue_customerCreditGuard.test.js                Jest tests, Oracle SuiteCloud stubs
-jest.config.js                                  Oracle Jest config, Jest 30 path fix
-.github/workflows/ci.yml                        npm ci + npm test on push and PR
+  ue_customerCreditGuard.test.js                Jest tests using Oracle SuiteCloud stubs
+jest.config.js                                  Oracle Jest config plus the Jest 30 path fix
+.github/workflows/ci.yml                        npm ci and npm test on push and pull request
 ```
 
-## The script
+## How the script works
 
-`ue_customerCreditGuard` runs on Sales Order create and edit and blocks the save when:
+`ue_customerCreditGuard` runs on Sales Order create and edit. It blocks the save when:
 
 1. the customer is on credit hold, or
 2. the order total is higher than the customer's available credit (limit minus balance).
 
-Other events (delete, approve, and so on) return early without loading the customer.
+Any other event, such as delete or approve, returns early without loading the customer.
 
-Field IDs are samples and documented in the file. Replace them with the target account's IDs:
+The field IDs are samples so the repo does not depend on one account's setup. Replace them with
+the target account's IDs when using the script:
 
 | Constant | Default field ID | Meaning |
 |---|---|---|
@@ -75,14 +86,13 @@ Field IDs are samples and documented in the file. Replace them with the target a
 | Non-writable event (delete) | No throw, customer not loaded |
 | Missing order total | Treated as 0, no throw |
 
-## Migration note
+## Note on Jest 30
 
-Oracle removed legacy SuiteScript support in 2028.2: all new and existing scripts must use
-SuiteScript 2.1. This repo is the pattern I use when converting 1.0 and 2.x scripts: inventory,
-convert, review the generated code, then prove behaviour with unit tests before sandbox testing.
+Jest 30 resolves `moduleNameMapper` targets relative to the test file, not the project root. The
+Oracle-generated config maps `N/*` modules to `./node_modules/...`, so the suite fails with
+`Could not locate module N/record`. `jest.config.js` rewrites those targets to absolute paths.
 
 ## Dependencies
 
-`@oracle/suitecloud-unit-testing` is published by Oracle under UPL-1.0. Jest 30 is used for the
-test runner; `jest.config.js` contains a small path fix because Jest 30 resolves
-`moduleNameMapper` targets relative to each test file.
+`@oracle/suitecloud-unit-testing` is published by Oracle under UPL-1.0. Jest 30 is the test
+runner. Node.js 22 LTS is required by the Oracle package.
