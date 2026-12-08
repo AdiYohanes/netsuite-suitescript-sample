@@ -8,7 +8,7 @@ sandbox, or credentials required.
 
 This is a sample, not client work and not a production deployment.
 
-> **Looking for the service this repo supports?** See [the fixed-scope audit offer](docs/audit-offer.md) — risk report in 3 business days, no production access needed.
+> **Looking for the service this repo supports?** See [the fixed-scope audit offer](docs/audit-offer.md) or the [live page](https://adiyohanes.github.io/netsuite.html). Risk report in 3 business days, no production access needed.
 
 ## Why this exists
 
