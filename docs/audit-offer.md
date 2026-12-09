@@ -38,6 +38,8 @@ No login to your account is required for the audit. No production data leaves yo
 
 Larger accounts: priced per batch of 15 after the audit, not on a vague hourly estimate.
 
+**Pilot pricing:** the first three audits are **USD 250** instead of 450, in exchange for a short written testimonial and permission to describe the findings anonymously. Three slots, then the standard price applies.
+
 **Payment:** audit invoiced on delivery. Fix Pack and Batch: 40% to start, 60% on sandbox sign-off.
 
 ---
